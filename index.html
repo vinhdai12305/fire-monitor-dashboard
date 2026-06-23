@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Cyber Fire Monitor</title>
+    <style>
+        /* Toàn bộ giao diện chuyển sang Dark Mode cao cấp */
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: #0f172a; 
+            color: #f8fafc;
+            margin: 0; 
+            padding: 40px 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .dashboard { 
+            width: 100%; 
+            max-width: 800px; 
+            background: linear-gradient(145deg, #1e293b, #111827); 
+            padding: 35px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid #334155;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .device-title { 
+            font-size: 1.6rem; 
+            font-weight: 800; 
+            letter-spacing: -0.025em;
+            background: linear-gradient(to right, #38bdf8, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .device-status { 
+            font-size: 0.85rem; 
+            color: #34d399; 
+            background: rgba(52, 211, 153, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+        .device-status::before { 
+            content: ''; 
+            display: inline-block; 
+            width: 8px; 
+            height: 8px; 
+            background: #34d399; 
+            border-radius: 50%; 
+            box-shadow: 0 0 10px #34d399;
+        }
+        
+        /* Layout Widget Grid gọn gàng */
+        .widget-container { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 25px; 
+        }
+
+        .widget-card { 
+            background: rgba(30, 41, 59, 0.7); 
+            border: 1px solid #475569; 
+            border-radius: 16px; 
+            padding: 20px; 
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+            text-align: center; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 160px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .widget-card:hover {
+            transform: translateY(-2px);
+            border-color: #64748b;
+        }
+        .widget-card h3 { 
+            font-size: 0.95rem; 
+            color: #94a3b8; 
+            margin: 0; 
+            font-weight: 600; 
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Đèn LED phong cách Neon Cyber */
+        .led-circle { 
+            width: 60px; 
+            height: 60px; 
+            border-radius: 50%; 
+            border: 3px solid #334155; 
+            background: #1e293b; 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            margin: 15px 0;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.6);
+        }
+        .led-fire.active { 
+            background: #ef4444; 
+            border-color: #fca5a5; 
+            box-shadow: 0 0 30px #ef4444, inset 0 2px 4px rgba(255,255,255,0.4); 
+        }
+        .led-gas.active { 
+            background: #f59e0b; 
+            border-color: #fde047; 
+            box-shadow: 0 0 30px #f59e0b, inset 0 2px 4px rgba(255,255,255,0.4); 
+        }
+
+        /* Đồng hồ Gauge tinh chỉnh thông số sắc nét */
+        .gauge-card { grid-column: span 1; min-width: 220px; }
+        .gauge-wrapper { position: relative; width: 100%; text-align: center; margin-top: 10px; }
+        .gauge-svg { width: 85%; height: auto; }
+        .gauge-bg { fill: none; stroke: #334155; stroke-width: 10; stroke-linecap: round; }
+        .gauge-progress { 
+            fill: none; 
+            stroke: #10b981; 
+            stroke-width: 10; 
+            stroke-linecap: round; 
+            stroke-dasharray: 283; 
+            stroke-dashoffset: 283; 
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease; 
+        }
+        .gauge-value { 
+            position: absolute; 
+            top: 65%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-size: 2.2rem; 
+            font-weight: 800; 
+            color: #f8fafc; 
+            font-family: monospace;
+        }
+        .gauge-labels { 
+            display: flex; 
+            justify-content: space-between; 
+            width: 85%;
+            font-size: 0.75rem; 
+            color: #64748b; 
+            margin-top: -5px; 
+            font-weight: 600;
+        }
+        
+        /* Banner cảnh báo chuyển sang dạng nhấp nháy Gradient khẩn cấp */
+        .alarm-banner { 
+            display: none; 
+            background: linear-gradient(90deg, #7f1d1d, #b91c1c); 
+            border: 1px solid #ef4444; 
+            color: #fef2f2; 
+            padding: 16px; 
+            border-radius: 12px; 
+            margin-bottom: 25px; 
+            font-weight: 700; 
+            text-align: center; 
+            letter-spacing: 0.02em;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+            animation: pulseBanner 2s infinite;
+        }
+        @keyframes pulseBanner {
+            0% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.01); box-shadow: 0 0 30px rgba(239, 68, 68, 0.6); }
+            100% { opacity: 0.9; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="header-container">
+        <div class="device-title">Hệ Thống cảnh báo khí Gas và Hỏa Hoạn</div>
+        <div class="device-status">Online</div>
+    </div>
+    
+    <div id="alarm-banner" class="alarm-banner">🚨 NGUY HIỂM: PHÁT HIỆN HỎA HOẠN / RÒ RỈ KHÍ GAS - CÒI ĐANG HÚ!</div>
+
+    <div class="widget-container">
+        <div class="widget-card">
+            <h3>Fire Status</h3>
+            <div id="led-fire" class="led-circle led-fire"></div>
+        </div>
+
+        <div class="widget-card">
+            <h3>Gas Alarm</h3>
+            <div id="led-gas" class="led-circle led-gas"></div>
+        </div>
+
+        <div class="widget-card gauge-card">
+            <h3>Gas Density</h3>
+            <div class="gauge-wrapper">
+                <svg viewBox="0 0 120 70" class="gauge-svg">
+                    <path class="gauge-bg" d="M 15 60 A 45 45 0 0 1 105 60" />
+                    <path id="gauge-proc" class="gauge-progress" d="M 15 60 A 45 45 0 0 1 105 60" />
+                </svg>
+                <div id="gas-text" class="gauge-value">0</div>
+            </div>
+            <div class="gauge-labels">
+                <span>0</span>
+                <span>4,095</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, query, limitToLast, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // CẤU HÌNH FIREBASE CỦA BẠN (Giữ nguyên cấu hình cũ đã hoạt động)
+    const firebaseConfig = {
+        authDomain: "fire-monitor-9766c.firebaseapp.com",
+        databaseURL: "https://fire-monitor-9766c-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "fire-monitor-9766c",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+    let audioCtx = null;
+    let buzzerInterval = null;
+
+    function startBuzzer() {
+        if (buzzerInterval) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        document.getElementById('alarm-banner').style.display = 'block';
+
+        buzzerInterval = setInterval(() => {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            
+            osc.type = 'sine'; 
+            osc.frequency.setValueAtTime(2800, audioCtx.currentTime); 
+            
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime); 
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25); 
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.25);
+        }, 350); 
+    }
+
+    function stopBuzzer() {
+        if (buzzerInterval) {
+            clearInterval(buzzerInterval);
+            buzzerInterval = null;
+        }
+        document.getElementById('alarm-banner').style.display = 'none';
+    }
+
+    // --- LẮNG NGHE ĐỒNG BỘ TỪ FIREBASE ---
+    const historyRef = query(ref(database, 'history'), limitToLast(1));
+
+    onValue(historyRef, (snapshot) => {
+        const historyData = snapshot.val();
+        if (historyData) {
+            const keys = Object.keys(historyData);
+            const latestRecord = historyData[keys[0]];
+
+            // 1. LED Lửa
+            const ledFire = document.getElementById('led-fire');
+            if (latestRecord.fire === 1) {
+                ledFire.classList.add('active');
+            } else {
+                ledFire.classList.remove('active');
+            }
+
+            // 2. LED Gas
+            const ledGas = document.getElementById('led-gas');
+            if (latestRecord.gasAlarm === 1) {
+                ledGas.classList.add('active');
+            } else {
+                ledGas.classList.remove('active');
+            }
+
+            // 3. Gauge Gas sensor
+            const gasVal = latestRecord.gas || 0;
+            document.getElementById('gas-text').innerText = gasVal.toLocaleString();
+
+            const maxValue = 4095;
+            const percentage = Math.min(gasVal / maxValue, 1);
+            const strokeDashoffset = 283 - (percentage * 283);
+            
+            const gaugeProc = document.getElementById('gauge-proc');
+            gaugeProc.style.strokeDashoffset = strokeDashoffset;
+
+            // Đổi màu theo ngưỡng nguy hiểm động
+            if (gasVal > 2500) {
+                gaugeProc.style.stroke = "#ef4444"; // Đỏ rực
+            } else if (gasVal > 1500) {
+                gaugeProc.style.stroke = "#f59e0b"; // Vàng hổ phách
+            } else {
+                gaugeProc.style.stroke = "#10b981"; // Xanh ngọc lục bảo
+            }
+
+            // 4. Trigger còi hú
+            if (latestRecord.fire === 1 || latestRecord.gasAlarm === 1 || latestRecord.gasLevel === "DANGER") {
+                startBuzzer();
+            } else {
+                stopBuzzer();
+            }
+        }
+    });
+
+    window.addEventListener('click', () => {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    });
+</script>
+
+</body>
+</html>
