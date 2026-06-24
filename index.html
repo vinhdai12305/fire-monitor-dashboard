@@ -306,20 +306,35 @@
             gaugeProc.style.strokeDashoffset = strokeDashoffset;
 
             // Đổi màu theo ngưỡng nguy hiểm động
-            if (gasVal > 2500) {
+            if (gasVal > 3700) {
                 gaugeProc.style.stroke = "#ef4444"; // Đỏ rực
-            } else if (gasVal > 1500) {
+            } else if (gasVal > 3400) {
                 gaugeProc.style.stroke = "#f59e0b"; // Vàng hổ phách
             } else {
                 gaugeProc.style.stroke = "#10b981"; // Xanh ngọc lục bảo
             }
 
-            // 4. Trigger còi hú
-            if (latestRecord.fire === 1 || latestRecord.gasAlarm === 1 || latestRecord.gasLevel === "DANGER") {
-                startBuzzer();
-            } else {
-                stopBuzzer();
-            }
+            // 4. Trigger còi khi có LỬA hoặc KHÍ GAS
+
+const fireDetected =
+    latestRecord.fire == 1 ||
+    latestRecord.fire === true;
+
+const gasDetected =
+    latestRecord.gasAlarm == 1 ||
+    latestRecord.gasAlarm === true;
+
+if (fireDetected || gasDetected)
+{
+    startBuzzer();
+
+    document.getElementById("alarm-banner").innerHTML =
+        "🚨 CẢNH BÁO: PHÁT HIỆN HỎA HOẠN HOẶC KHÍ GAS NGUY HIỂM!";
+}
+else
+{
+    stopBuzzer();
+}
         }
     });
 
